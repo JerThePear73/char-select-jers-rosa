@@ -393,6 +393,7 @@ local function on_character_select_load()
     end
     charSelect.character_add_caps(E_MODEL_ROSA, CAP_ROSA)
     charSelect.character_add_model_replacement(CT_ROSA, id_bhvYellowCoin, E_MODEL_STARBIT_COIN, false)
+    charSelect.character_add_model_replacement(CT_ROSA, id_bhvRedCoin, E_MODEL_SLINGSTAR_PIECE, false)
 
     charSelect.character_add_graffiti(CT_ROSA, TEX_ROSA_GRAFFITI)
     charSelect.character_set_nickname(CT_ROSA, "Rosalina", true)

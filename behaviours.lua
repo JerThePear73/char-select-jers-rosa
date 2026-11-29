@@ -51,3 +51,63 @@ local function bhv_starbit_proj_loop(o)
     end
 end
 id_bhvStarbitProjectile = hook_behavior(nil, OBJ_LIST_GENACTOR, true, bhv_starbit_proj_init, bhv_starbit_proj_loop, "bhvStarbitProjectile")
+
+---@param o Object
+local function bhv_sling_star_init(o)
+    o.oFlags = OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE
+    o.oTimer = rosaSlingStarCooldown
+    o.oGravity = 0
+    o.oAction = 0
+    o.hitboxRadius = 150
+    o.hitboxHeight = 150
+    o.hitboxDownOffset = o.hitboxHeight/2
+    o.parentObj = nil
+    spawn_mist_particles()
+    audio_sample_play(SOUND_ROSA_SLINGSTAR_APPEAR, {x = o.oPosX, y = o.oPosY, z = o.oPosZ}, pause_check())
+    obj_scale(o, 1.25)
+    --o.oMoveAngleYaw = 0x4000
+    o.oMoveAnglePitch = o.oMoveAnglePitch - 0x4000
+    o.oCapUnkF4 = 0
+end
+local function bhv_sling_star_loop(o)
+    local nearestMario = obj_get_nearest_object_with_behavior_id(o, id_bhvMario)
+    local getMario = o.parentObj or nearestMario
+    local m = get_mario_state_from_object(nearestMario)
+
+    if o.oAction == 0 then
+        o.oCapUnkF4 = 0
+        if obj_check_hitbox_overlap(o, m.marioObj) and o.oTimer > rosaSlingStarCooldown and not o.parentObj
+        and not (m.action == ACT_ROSA_ACTION and m.actionArg == ARG_SLINGSTAR_LAUNCH and m.actionState < 2)
+        and m.action & ACT_FLAG_INTANGIBLE == 0 then
+            o.parentObj = obj_get_nearest_object_with_behavior_id(o, id_bhvMario)
+            m.usedObj = o
+            m.actionTimer = 0
+            set_mario_action(m, ACT_ROSA_ACTION, 3)
+            m.actionState = 0
+            o.oTimer = 0
+            o.oAction = 1
+        end
+    elseif o.oAction == 1 then
+        o.oCapUnkF4 = 0x400
+        if not obj_check_hitbox_overlap(o, m.marioObj) then
+            o.oTimer = 0
+            o.oAction = 0
+        end
+    elseif o.oAction == 2 then
+        if o.oTimer == 0 then
+            o.oCapUnkF4 = 0x2000
+        elseif o.oTimer > 10 then
+            o.oCapUnkF4 = o.oCapUnkF4 * 0.9
+        end
+        if o.oCapUnkF4 < 600 then
+            o.oTimer = 0
+            o.oAction = 0
+            o.parentObj = nil
+        end
+    end
+
+    o.oFaceAngleRoll = o.oFaceAngleRoll + 0x400 + o.oCapUnkF4
+    o.oFaceAnglePitch = o.oMoveAnglePitch
+    o.oFaceAngleYaw = o.oMoveAngleYaw
+end
+id_bhvSlingStar = hook_behavior(nil, OBJ_LIST_GENACTOR, true, bhv_sling_star_init, bhv_sling_star_loop, "bhvSlingStar")

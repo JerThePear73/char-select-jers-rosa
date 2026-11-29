@@ -1,0 +1,14 @@
+extern const GeoLayout jers_rosa_sling_star_geo[];
+extern Lights1 jers_rosa_sling_star_Sling_Star_lights;
+extern Lights1 jers_rosa_sling_star_Fast3D_Material_lights;
+extern u8 jers_rosa_sling_star_slingstar_ia8[];
+extern Vtx jers_rosa_sling_star_Sling_Star_DL_mesh_layer_4_vtx_0[6];
+extern Gfx jers_rosa_sling_star_Sling_Star_DL_mesh_layer_4_tri_0[];
+extern Vtx jers_rosa_sling_star_Sling_Star_DL_mesh_layer_5_vtx_0[3];
+extern Gfx jers_rosa_sling_star_Sling_Star_DL_mesh_layer_5_tri_0[];
+extern Gfx mat_jers_rosa_sling_star_Sling_Star[];
+extern Gfx mat_revert_jers_rosa_sling_star_Sling_Star[];
+extern Gfx mat_jers_rosa_sling_star_Fast3D_Material[];
+extern Gfx mat_revert_jers_rosa_sling_star_Fast3D_Material[];
+extern Gfx jers_rosa_sling_star_Sling_Star_DL_mesh_layer_4[];
+extern Gfx jers_rosa_sling_star_Sling_Star_DL_mesh_layer_5[];

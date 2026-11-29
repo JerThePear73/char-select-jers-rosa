@@ -1,0 +1,18 @@
+#include "src/game/envfx_snow.h"
+
+const GeoLayout jers_rosa_sling_star_geo[] = {
+	GEO_NODE_START(),
+	GEO_OPEN_NODE(),
+		GEO_SCALE(LAYER_OPAQUE, 65536),
+		GEO_OPEN_NODE(),
+			GEO_SHADOW(1, 178, 100),
+			GEO_OPEN_NODE(),
+				GEO_ANIMATED_PART(LAYER_ALPHA, 0, 0, 0, jers_rosa_sling_star_Sling_Star_DL_mesh_layer_4),
+				GEO_OPEN_NODE(),
+					GEO_DISPLAY_LIST(LAYER_TRANSPARENT, jers_rosa_sling_star_Sling_Star_DL_mesh_layer_5),
+				GEO_CLOSE_NODE(),
+			GEO_CLOSE_NODE(),
+		GEO_CLOSE_NODE(),
+	GEO_CLOSE_NODE(),
+	GEO_END(),
+};

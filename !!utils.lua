@@ -1,17 +1,33 @@
 E_MODEL_STARBIT_COIN        = smlua_model_util_get_id("jers_rosa_starbit_coin_geo")
 E_MODEL_STARBIT_PROJECTILE  = smlua_model_util_get_id("jers_rosa_starbit_projectile_geo")
+E_MODEL_SLINGSTAR           = smlua_model_util_get_id("jers_rosa_sling_star_geo")
+E_MODEL_SLINGSTAR_PIECE     = smlua_model_util_get_id("jers_rosa_sling_star_piece_geo")
 
 SOUND_ROSA_GALAXY_SPIN      = audio_sample_load("rosa_galaxy_spin.ogg")
 SOUND_ROSA_STARBIT_COLLECT  = audio_sample_load("sound_rosa_starbit_collect.ogg")
 SOUND_ROSA_STARBIT_HIT      = audio_sample_load("sound_rosa_starbit_hit.ogg")
 SOUND_ROSA_STARBIT_MISS     = audio_sample_load("sound_rosa_starbit_miss.ogg")
 SOUND_ROSA_STARBIT_SHOOT    = audio_sample_load("sound_rosa_starbit_shoot.ogg")
+SOUND_ROSA_SLINGSTAR_APPEAR = audio_sample_load("sound_rosa_slingstar_appear.ogg")
+SOUND_ROSA_SLINGSTAR_CHARGE = audio_sample_load("sound_rosa_slingstar_prepare.ogg")
+SOUND_ROSA_SLINGSTAR_LAUNCH = audio_sample_load("sound_rosa_slingstar_launch.ogg")
+SOUND_ROSA_SLINGSTAR_FINISH = audio_sample_load("sound_rosa_slingstar_finish.ogg")
 
 TEX_ROSA_TARGET_POITNER     = get_texture_info("rosa_hud_pointer")
 TEX_ROSA_STARBIT            = get_texture_info("rosa_hud_starbit")
+TEX_ROSA_STAR_PIECES        = get_texture_info("rosa_hud_slingstar")
 
 rosaStarbitRange = 2000
 rosaGrabRange = 500
+rosaSlingStarCooldown = 45
+rosaSlingHudTimerMax = 120
+
+ARG_GALAXY_SPIN_AIR = 0
+ARG_GALAXY_SPIN_FAST = 1
+ARG_GALAXY_SPIN_GROUND = 2
+ARG_SLINGSTAR_LAUNCH = 3
+ARG_CREATE_SLINGSTAR_UP = 4
+ARG_CREATE_SLINGSTAR_FRONT = 5
 
 rosaAttackTypes = {
     [id_bhvEnemyLakitu]     = true,
@@ -59,8 +75,12 @@ function rosa_dress_physbone(rotNode)
             rotNode.rotation.x = 0
             rotNode.rotation.z = m.vel.y * -0x40
         end
-        if (m.action == ACT_ROSA_ATTACK or m.action == ACT_ROSA_ACTION) and m.actionArg <= 2 then
-            rotNode.rotation.y = degrees_to_sm64((spinTime - (math.clamp(m.actionTimer, 0, spinTime))) * 4)
+        if (m.action == ACT_ROSA_ATTACK or m.action == ACT_ROSA_ACTION) then
+            if m.actionArg <= ARG_GALAXY_SPIN_GROUND then
+                rotNode.rotation.y = degrees_to_sm64((spinTime - (math.clamp(m.actionTimer, 0, spinTime))) * 4)
+            elseif m.actionArg == ARG_SLINGSTAR_LAUNCH then
+                rotNode.rotation.y = 0
+            end
         elseif m.action == ACT_IDLE then
             rotNode.rotation.x = math.sin((m.marioObj.header.gfx.animInfo.animFrame)*0.21) * degrees_to_sm64(5)
             rotNode.rotation.y = math.sin((m.marioObj.header.gfx.animInfo.animFrame + 15)*0.21) * degrees_to_sm64(20)
@@ -73,6 +93,11 @@ function rosa_dress_physbone(rotNode)
         if m.action & ACT_FLAG_RIDING_SHELL ~= 0 then
             rotNode.rotation.x = -0x80
             rotNode.rotation.z = -0x1000
+        end
+        if smlua_anim_util_get_current_animation_name(m.marioObj) == "jers_rosa_galaxy_spin_fly" then
+            rotNode.rotation.x = 0
+            rotNode.rotation.y = 0
+            rotNode.rotation.z = 0
         end
     end
 end

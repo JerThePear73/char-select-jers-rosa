@@ -1,0 +1,7 @@
+extern const GeoLayout jers_rosa_sling_star_piece_geo[];
+extern u8 jers_rosa_sling_star_piece_starpiece_rgba16[];
+extern Vtx jers_rosa_sling_star_piece_Star_Piece_DL_mesh_layer_1_vtx_0[41];
+extern Gfx jers_rosa_sling_star_piece_Star_Piece_DL_mesh_layer_1_tri_0[];
+extern Gfx mat_jers_rosa_sling_star_piece_Star_piece[];
+extern Gfx mat_revert_jers_rosa_sling_star_piece_Star_piece[];
+extern Gfx jers_rosa_sling_star_piece_Star_Piece_DL_mesh_layer_1[];
