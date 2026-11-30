@@ -221,7 +221,6 @@ local function act_slingstar_launch(m)
             return set_mario_action(m, ACT_FREEFALL, 0)
         end
         if m.actionTimer > rosaSlingStarCooldown then
-            o.parentObj = nil
             m.usedObj = nil
         end
         if m.actionState == 0 then
@@ -232,7 +231,7 @@ local function act_slingstar_launch(m)
             m.faceAngle.y = o.oMoveAngleYaw
             if m.input & INPUT_B_PRESSED ~= 0 then
                 audio_sample_play(SOUND_ROSA_SLINGSTAR_CHARGE, m.pos, pause_check())
-                o.oTimer = 0
+                o.oIntangibleTimer = rosaSlingStarCooldown
                 o.oAction = 2 -- reset sling star
                 m.actionTimer = 0
                 m.actionState = 1
@@ -380,7 +379,9 @@ local function rosa_update(m)
         if m.playerIndex == 0 then
             spawn_sync_object(id_bhvSlingStar, E_MODEL_SLINGSTAR, m.pos.x, m.pos.y + 300, m.pos.z, function(o)
                 o.oMoveAngleYaw = m.intendedYaw
-                o.oMoveAnglePitch = (m.intendedMag/32 * 0x2000)
+                o.oMoveAnglePitch = (m.intendedMag/32 * 0x2000) - 0x4000
+                o.parentObj = nil
+                o.oIntangibleTimer = rosaSlingStarCooldown
             end)
         end
     end
@@ -443,13 +444,14 @@ local replaceCoinSound = false
 local replaceRedSound = false
 local function rosa_allow_interact(m, o, type)
     local e = gRosaStates[m.playerIndex]
-    if obj_has_model_extended(o, E_MODEL_STARBIT_COIN) ~= 0 then
+    if obj_has_behavior_id(o, id_bhvYellowCoin) ~= 0 then
         replaceCoinSound = true
     end
-    if obj_has_model_extended(o, E_MODEL_SLINGSTAR_PIECE) ~= 0 and e.slingStarPieces < 5 then
+    if obj_has_behavior_id(o, id_bhvRedCoin) ~= 0 and e.slingStarPieces < 5 then
         e.slingStarPieces = e.slingStarPieces + 1
         e.hudSlingTimer = rosaSlingHudTimerMax
         if e.slingStarPieces == 5 and m.playerIndex == 0 then
+            e.hudSlingRot = 0x10000 / 0.8
             replaceRedSound = true
         end
     end
@@ -474,7 +476,6 @@ local function rosa_sound(id)
     or id == SOUND_MENU_COLLECT_RED_COIN + 0x70000)
     and replaceRedSound then
         audio_sample_play(SOUND_ROSA_SLINGSTAR_FINISH, m.pos, pause_check())
-        e.hudSlingRot = 0x10000 / 0.8
         replaceRedSound = false
         return NO_SOUND
     end

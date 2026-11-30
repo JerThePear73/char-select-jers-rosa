@@ -61,48 +61,46 @@ local function bhv_sling_star_init(o)
     o.hitboxRadius = 150
     o.hitboxHeight = 150
     o.hitboxDownOffset = o.hitboxHeight/2
-    o.parentObj = nil
     spawn_mist_particles()
     audio_sample_play(SOUND_ROSA_SLINGSTAR_APPEAR, {x = o.oPosX, y = o.oPosY, z = o.oPosZ}, pause_check())
     obj_scale(o, 1.25)
-    --o.oMoveAngleYaw = 0x4000
-    o.oMoveAnglePitch = o.oMoveAnglePitch - 0x4000
     o.oCapUnkF4 = 0
 end
 local function bhv_sling_star_loop(o)
     local nearestMario = obj_get_nearest_object_with_behavior_id(o, id_bhvMario)
-    local getMario = o.parentObj or nearestMario
     local m = get_mario_state_from_object(nearestMario)
+    local cooldownAdd = 30
 
     if o.oAction == 0 then
         o.oCapUnkF4 = 0
-        if obj_check_hitbox_overlap(o, m.marioObj) and o.oTimer > rosaSlingStarCooldown and not o.parentObj
+        if obj_check_hitbox_overlap(o, m.marioObj) and o.oIntangibleTimer == 0
+        --and not o.parentObj
         and not (m.action == ACT_ROSA_ACTION and m.actionArg == ARG_SLINGSTAR_LAUNCH and m.actionState < 2)
         and m.action & ACT_FLAG_INTANGIBLE == 0 then
-            o.parentObj = obj_get_nearest_object_with_behavior_id(o, id_bhvMario)
+            --o.parentObj = obj_get_nearest_object_with_behavior_id(o, id_bhvMario)
             m.usedObj = o
             m.actionTimer = 0
             set_mario_action(m, ACT_ROSA_ACTION, 3)
             m.actionState = 0
-            o.oTimer = 0
+            o.oIntangibleTimer = rosaSlingStarCooldown + cooldownAdd
             o.oAction = 1
         end
     elseif o.oAction == 1 then
         o.oCapUnkF4 = 0x400
-        if not obj_check_hitbox_overlap(o, m.marioObj) then
-            o.oTimer = 0
+        if o.oIntangibleTimer == cooldownAdd or not (m.action == ACT_ROSA_ACTION and m.actionArg == ARG_SLINGSTAR_LAUNCH) then
+            --o.oIntangibleTimer = rosaSlingStarCooldown
             o.oAction = 0
         end
     elseif o.oAction == 2 then
-        if o.oTimer == 0 then
+        if o.oIntangibleTimer == rosaSlingStarCooldown then
             o.oCapUnkF4 = 0x2000
-        elseif o.oTimer > 10 then
+        elseif o.oIntangibleTimer < rosaSlingHudTimerMax - 10 then
             o.oCapUnkF4 = o.oCapUnkF4 * 0.9
         end
         if o.oCapUnkF4 < 600 then
-            o.oTimer = 0
+            --o.oTimer = 0
             o.oAction = 0
-            o.parentObj = nil
+            --o.parentObj = nil
         end
     end
 
