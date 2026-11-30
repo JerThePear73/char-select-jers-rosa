@@ -1,3 +1,5 @@
+if not _G.charSelectExists then return end
+
 E_MODEL_STARBIT_COIN        = smlua_model_util_get_id("jers_rosa_starbit_coin_geo")
 E_MODEL_STARBIT_PROJECTILE  = smlua_model_util_get_id("jers_rosa_starbit_projectile_geo")
 E_MODEL_SLINGSTAR           = smlua_model_util_get_id("jers_rosa_sling_star_geo")
@@ -16,11 +18,13 @@ SOUND_ROSA_SLINGSTAR_FINISH = audio_sample_load("sound_rosa_slingstar_finish.ogg
 TEX_ROSA_TARGET_POITNER     = get_texture_info("rosa_hud_pointer")
 TEX_ROSA_STARBIT            = get_texture_info("rosa_hud_starbit")
 TEX_ROSA_STAR_PIECES        = get_texture_info("rosa_hud_slingstar")
+TEX_ROSA_SHOP_SLINGSTAR     = get_texture_info("rosa_hud_shop_slingstar")
 
 rosaStarbitRange = 2000
 rosaGrabRange = 500
 rosaSlingStarCooldown = 45
 rosaSlingHudTimerMax = 120
+id_bhvCoinsRedCoin = get_id_from_behavior_name("bhvCoinsRedCoin")
 
 ARG_GALAXY_SPIN_AIR = 0
 ARG_GALAXY_SPIN_FAST = 1
@@ -100,4 +104,34 @@ function rosa_dress_physbone(rotNode)
             rotNode.rotation.z = 0
         end
     end
+end
+
+if _G.betterCoins then
+    _G.betterCoins.add_shop_item({
+        name = "Sling Star Piece",
+        key = "rosaSlingStar",
+        texture = TEX_ROSA_SHOP_SLINGSTAR,
+        description = "Some shiny things crashed into my \nbackyard last night and broke into \n5 chunks each! I tried putting \nthem back together with scotch \ntape but it didn't go so well... \n\nI'll only sell these to someone who \nknows a lot about them. \n\nPurchase for 1 Sling Star piece",
+        coins = 10,
+        before_interact = function(item)
+            local m = gMarioStates[0]
+            local e = gRosaStates[m.playerIndex]
+            if e.slingStarPieces == 5 or charSelect.character_get_current_number() ~= CT_ROSA then
+                return false
+            else
+                return true
+            end
+        end,
+        interact = function(item)
+            local m = gMarioStates[0]
+            local e = gRosaStates[m.playerIndex]
+            e.slingStarPieces = e.slingStarPieces + 1
+            if e.slingStarPieces == 5 then
+                e.hudSlingRot = 0x10000 / 0.8
+                audio_sample_play(SOUND_ROSA_SLINGSTAR_FINISH, m.pos, pause_check())
+            end
+            return true
+        end,
+        type = "Meter",
+    })
 end

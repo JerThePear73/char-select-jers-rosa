@@ -1,3 +1,5 @@
+if not _G.charSelectExists then return end
+
 local function bhv_starbit_proj_init(o)
     o.oFlags = OBJ_FLAG_UPDATE_GFX_POS_AND_ANGLE
     o.oTimer = 0
@@ -16,6 +18,10 @@ local function bhv_starbit_proj_loop(o)
     local speed = 100
     o.oFaceAnglePitch   = o.oFaceAnglePitch + 0x1000
     o.oFaceAngleRoll    = o.oFaceAngleRoll + 0x1000
+
+    o.oMoveAngleYaw     = obj_angle_to_object(o, o.parentObj) -- homes in on target
+    o.oMoveAnglePitch   = obj_pitch_to_object(o, o.parentObj)
+
     spawn_non_sync_object(id_bhvShrinkParticle, E_MODEL_WHITE_PARTICLE, o.oPosX, o.oPosY, o.oPosZ, function(trail)
         trail.oBehParams = 1
     end)

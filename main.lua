@@ -174,6 +174,16 @@ local PALETTES_ROSA_RACER = {
         [CAP]    = "bcbcbc",
         [EMBLEM] = "ffb742",
     },{
+        name = "Moonlit Freeway",
+        [PANTS]  = "22222b",
+        [SHIRT]  = "22222b",
+        [GLOVES] = "777777",
+        [SHOES]  = "61f1ff",
+        [HAIR]   = "d4ae77",
+        [SKIN]   = "ffcec0",
+        [CAP]    = "bcbcbc",
+        [EMBLEM] = "ffb742",
+    },{
         name = "Topmaniac",
         [PANTS]  = "222222",
         [SHIRT]  = "444444",
@@ -286,11 +296,11 @@ local function rosa_punch_hands(m, frame)
 end
 
 local ANIMTABLE_ROSA = {
-    [_G.charSelect.CS_ANIM_MENU]    = "jers_rosa_anim_menu",
+    [_G.charSelect.CS_ANIM_MENU]    = "jers_rosa_cs_menu",
     [CHAR_ANIM_RUNNING]             = function(m, frame)
                                         m.marioBodyState.torsoAngle.x = 0
                                         m.marioBodyState.torsoAngle.z = m.marioBodyState.torsoAngle.z * 0.9
-                                        return "rosa_run"
+                                        return "jers_rosa_run"
                                     end,
     [CHAR_ANIM_WALKING]             = function(m, frame)
                                         m.marioBodyState.torsoAngle.x = 0
@@ -394,6 +404,7 @@ local function on_character_select_load()
     charSelect.character_add_caps(E_MODEL_ROSA, CAP_ROSA)
     charSelect.character_add_model_replacement(CT_ROSA, id_bhvYellowCoin, E_MODEL_STARBIT_COIN, false)
     charSelect.character_add_model_replacement(CT_ROSA, id_bhvRedCoin, E_MODEL_SLINGSTAR_PIECE, false)
+    charSelect.character_add_model_replacement(CT_ROSA, id_bhvCoinsRedCoin, E_MODEL_SLINGSTAR_PIECE, false)
 
     charSelect.character_add_graffiti(CT_ROSA, TEX_ROSA_GRAFFITI)
     charSelect.character_set_nickname(CT_ROSA, "Rosalina", true)

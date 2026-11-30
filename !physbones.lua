@@ -1,3 +1,5 @@
+if not _G.charSelectExists then return end
+
 -- working variables for physbones
 local physBoneMem
 

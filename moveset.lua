@@ -1,3 +1,5 @@
+if not _G.charSelectExists then return end
+
 ACT_ROSA_ACTION = allocate_mario_action(ACT_GROUP_AIRBORNE | ACT_FLAG_AIR | ACT_FLAG_ALLOW_VERTICAL_WIND_ACTION)
 ACT_ROSA_ATTACK = allocate_mario_action(ACT_GROUP_AIRBORNE | ACT_FLAG_AIR | ACT_FLAG_ALLOW_VERTICAL_WIND_ACTION)
 
@@ -129,13 +131,12 @@ end
 local function act_galaxy_spin_air(m)
     local e = gRosaStates[m.playerIndex]
     local speedCap = 40
-
     smlua_anim_util_set_animation(m.marioObj, "jers_rosa_galaxy_spin_air")
     m.marioBodyState.handState = e.isShooting and MARIO_HAND_PEACE_SIGN or MARIO_HAND_OPEN
 
     if m.actionTimer == 0 then
         audio_sample_play(SOUND_ROSA_GALAXY_SPIN, m.pos, 1)
-        m.marioObj.header.gfx.animInfo.animID = -1
+        set_anim_to_frame(m, 0)
         m.vel.y = 30
         if e.targetObj then
             rosa_shoot_starbit(m)
@@ -167,12 +168,13 @@ end
 local function act_galaxy_spin_ground(m)
     local e = gRosaStates[m.playerIndex]
     local speed = m.forwardVel
+    set_mario_animation(m, MARIO_ANIM_RUNNING_UNUSED)
     smlua_anim_util_set_animation(m.marioObj, "jers_rosa_galaxy_spin_ground")
     m.marioBodyState.handState = (e.isShooting and MARIO_HAND_PEACE_SIGN) or (m.actionTimer < 15 and MARIO_HAND_OPEN) or MARIO_HAND_FISTS
 
     if m.actionTimer == 0 then
         audio_sample_play(SOUND_ROSA_GALAXY_SPIN, m.pos, 1)
-        m.marioObj.header.gfx.animInfo.animID = -1
+        set_anim_to_frame(m, 0)
         m.vel.y = 0
         if e.targetObj then
             rosa_shoot_starbit(m)
@@ -362,7 +364,7 @@ local function rosa_update(m)
     if m.action == ACT_ROSA_ATTACK and m.actionArg <= 2 and m.actionTimer == 1 then
         for victim in pairs(rosaGrabTypes) do
             local nearestGrabbable = obj_get_nearest_object_with_behavior_id(m.marioObj, victim)
-            if nearestGrabbable and dist_between_objects(m.marioObj, nearestGrabbable) <= rosaGrabRange then
+            if nearestGrabbable and dist_between_objects(m.marioObj, nearestGrabbable) <= rosaGrabRange and nearestGrabbable.oHeldState ~= HELD_HELD then
                 rosa_gravity_grab_init(m, nearestGrabbable)
             end
         end
@@ -374,6 +376,7 @@ local function rosa_update(m)
     -- sling star
     if m.controller.buttonPressed & X_BUTTON ~= 0
     and e.slingStarPieces == 5 -- remove this line for infinite fun
+    and m.action & ACT_FLAG_INTANGIBLE == 0
     then
         e.slingStarPieces = 0
         if m.playerIndex == 0 then
@@ -381,7 +384,7 @@ local function rosa_update(m)
                 o.oMoveAngleYaw = m.intendedYaw
                 o.oMoveAnglePitch = (m.intendedMag/32 * 0x2000) - 0x4000
                 o.parentObj = nil
-                o.oIntangibleTimer = rosaSlingStarCooldown
+                o.oIntangibleTimer = 0
             end)
         end
     end
@@ -407,7 +410,11 @@ local function rosa_before_set_action(m, act)
     act == ACT_PUNCHING or
     (e.targetObj and act == ACT_DIVE and m.action & ACT_FLAG_AIR == 0)
     ) then
-        return set_mario_action(m, ACT_ROSA_ATTACK, ARG_GALAXY_SPIN_GROUND)
+        if m.input & INPUT_A_DOWN ~= 0 then
+            return set_mario_action(m, ACT_ROSA_ATTACK, ARG_GALAXY_SPIN_FAST)
+        else
+            return set_mario_action(m, ACT_ROSA_ATTACK, ARG_GALAXY_SPIN_GROUND)
+        end
     elseif act == ACT_JUMP_KICK and not e.isShooting then
         return set_mario_action(m, ACT_ROSA_ATTACK, ARG_GALAXY_SPIN_FAST)
     elseif (act == ACT_DIVE and ((m.input & INPUT_A_DOWN == 0)) and m.action & ACT_FLAG_AIR ~= 0) and m.action ~= ACT_GROUND_POUND then
@@ -444,14 +451,15 @@ local replaceCoinSound = false
 local replaceRedSound = false
 local function rosa_allow_interact(m, o, type)
     local e = gRosaStates[m.playerIndex]
-    if obj_has_behavior_id(o, id_bhvYellowCoin) ~= 0 then
+    if obj_has_model_extended(o, E_MODEL_STARBIT_COIN) ~= 0 and type == INTERACT_COIN then
         replaceCoinSound = true
     end
-    if obj_has_behavior_id(o, id_bhvRedCoin) ~= 0 and e.slingStarPieces < 5 then
+    if e.slingStarPieces < 5 and obj_has_model_extended(o, E_MODEL_SLINGSTAR_PIECE) ~= 0 then
         e.slingStarPieces = e.slingStarPieces + 1
         e.hudSlingTimer = rosaSlingHudTimerMax
         if e.slingStarPieces == 5 and m.playerIndex == 0 then
             e.hudSlingRot = 0x10000 / 0.8
+            audio_sample_play(SOUND_ROSA_SLINGSTAR_FINISH, m.pos, pause_check())
             replaceRedSound = true
         end
     end
@@ -475,7 +483,6 @@ local function rosa_sound(id)
     or id == SOUND_MENU_COLLECT_RED_COIN + 0x60000
     or id == SOUND_MENU_COLLECT_RED_COIN + 0x70000)
     and replaceRedSound then
-        audio_sample_play(SOUND_ROSA_SLINGSTAR_FINISH, m.pos, pause_check())
         replaceRedSound = false
         return NO_SOUND
     end
