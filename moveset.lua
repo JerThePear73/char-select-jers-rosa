@@ -454,7 +454,11 @@ local function rosa_allow_interact(m, o, type)
     if obj_has_model_extended(o, E_MODEL_STARBIT_COIN) ~= 0 and type == INTERACT_COIN then
         replaceCoinSound = true
     end
-    if e.slingStarPieces < 5 and obj_has_model_extended(o, E_MODEL_SLINGSTAR_PIECE) ~= 0 then
+    if e.slingStarPieces < 5 and
+    --obj_has_model_extended(o, E_MODEL_SLINGSTAR_PIECE) ~= 0
+    (obj_has_behavior_id(o, id_bhvRedCoin) ~= 0 or
+    obj_has_behavior_id(o, id_bhvCoinsRedCoin) ~= 0)
+    then
         e.slingStarPieces = e.slingStarPieces + 1
         e.hudSlingTimer = rosaSlingHudTimerMax
         if e.slingStarPieces == 5 and m.playerIndex == 0 then
